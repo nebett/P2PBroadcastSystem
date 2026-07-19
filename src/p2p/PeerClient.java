@@ -7,6 +7,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import javax.swing.JOptionPane;
 
 public class PeerClient {
 
@@ -139,6 +140,17 @@ public class PeerClient {
 
             if (header.startsWith("FILE_NOT_FOUND")) {
                 ui.addLogFromThread("Download gagal. File tidak ditemukan di peer tujuan: " + fileName);
+                return false;
+            }
+
+            if (header.startsWith("PERMISSION_DENIED")) {
+                ui.addLogFromThread("Download ditolak oleh pemilik file: " + fileName);
+                JOptionPane.showMessageDialog(
+                        ui,
+                        "Permintaan download ditolak oleh pemilik file.",
+                        "Download Ditolak",
+                        JOptionPane.WARNING_MESSAGE
+                );
                 return false;
             }
 

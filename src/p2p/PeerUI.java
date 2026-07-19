@@ -649,6 +649,32 @@ public class PeerUI extends JFrame {
         SwingUtilities.invokeLater(() -> addLog(message));
     }
 
+    public boolean askDownloadPermission(int requesterId, String fileName) {
+        final boolean[] result = new boolean[1];
+
+        try {
+            // invokeAndWait bikin thread server ini NUNGGU sampai user
+            // klik Yes/No di dialog, baru lanjut ke baris berikutnya.
+            SwingUtilities.invokeAndWait(() -> {
+                int choice = JOptionPane.showConfirmDialog(
+                        this,
+                        "Peer " + requesterId + " ingin mendownload file:\n\"" + fileName + "\"\n\nIzinkan?",
+                        "Permintaan Download - Peer " + peerId,
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE
+                );
+
+                result[0] = (choice == JOptionPane.YES_OPTION);
+            });
+        } catch (Exception e) {
+            // Kalau dialog gagal ditampilkan (misal aplikasi lagi nutup),
+            // default-nya tolak demi keamanan.
+            result[0] = false;
+        }
+
+        return result[0];
+    }
+
     public void addSearchResultFromThread(String fileName, String owner, String address, String status) {
         SwingUtilities.invokeLater(() -> {
             DefaultTableModel model = (DefaultTableModel) tableResult.getModel();

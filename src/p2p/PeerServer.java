@@ -111,6 +111,19 @@ public class PeerServer {
                     return;
                 }
 
+                // ===== BAGIAN BARU: minta izin ke pemilik file dulu =====
+                boolean allowed = ui.askDownloadPermission(requesterId, fileName);
+
+                if (!allowed) {
+                    output.writeUTF("PERMISSION_DENIED|" + fileName);
+                    output.flush();
+                    ui.addLogFromThread("Download DITOLAK untuk Peer " + requesterId + ": " + fileName);
+                    return;
+                }
+
+                ui.addLogFromThread("Download DIIZINKAN untuk Peer " + requesterId + ": " + fileName);
+                // ===== akhir bagian baru =====
+
                 output.writeUTF("FILE_FOUND|" + fileName + "|" + file.length());
 
                 try (FileInputStream fileInput = new FileInputStream(file)) {
